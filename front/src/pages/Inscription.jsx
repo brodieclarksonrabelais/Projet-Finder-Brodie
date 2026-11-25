@@ -4,7 +4,7 @@ import { API } from "../config";
 export default function Inscription() {
   const [newCompte, setNewCompte] = useState({
     email: "",
-    motDePasseClair: "", // ← nom attendu par le backend
+    motDePasseClair: "",
     nom: "",
     prenom: "",
   });
@@ -25,8 +25,8 @@ export default function Inscription() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
 
       setSucces(true);
-    } catch (err) {
-      setErreur(err.message);
+    } catch (erreur) {
+      setErreur(erreur.message);
     }
   }
 

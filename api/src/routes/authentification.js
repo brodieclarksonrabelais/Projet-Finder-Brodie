@@ -8,6 +8,11 @@ import { schemaInscription, schemaConnexion } from "../schemas.js";
 
 const router = Router();
 
+// Vérifie au démarrage que le secret JWT est bien configuré
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET manquant dans les variables d'environnement");
+}
+
 //////////////////////////////// POST /////////////////////////////////////
 
 /**
@@ -33,30 +38,41 @@ const router = Router();
  *     responses:
  *       201: { description: Compte créé }
  *       400: { description: Données invalides }
+ *       409: { description: Email déjà utilisé }
  */
 router.post("/auth/register", valider(schemaInscription), async (req, res) => {
   const { email, motDePasseClair, nom, prenom, telephone, note } = req.body;
-  const compte = await prisma.compte.create({
-    data: {
-      email,
-      motDePasseClair: await bcrypt.hash(motDePasseClair, 10),
-      nom,
-      prenom,
-      telephone,
-      note,
-      role: "voyageur",
-    },
-    select: {
-      id: true,
-      email: true,
-      nom: true,
-      prenom: true,
-      telephone: true,
-      note: true,
-    },
-  });
 
-  res.status(201).json({ compte });
+  try {
+    const compte = await prisma.compte.create({
+      data: {
+        email,
+        motDePasseClair: await bcrypt.hash(motDePasseClair, 10),
+        nom,
+        prenom,
+        telephone,
+        note,
+        role: "voyageur",
+      },
+      select: {
+        id: true,
+        email: true,
+        nom: true,
+        prenom: true,
+        telephone: true,
+        note: true,
+        role: true,
+      },
+    });
+
+    res.status(201).json({ compte });
+  } catch (err) {
+    // Violation de contrainte unique (email déjà pris)
+    if (err.code === "P2002") {
+      return res.status(409).json({ erreur: "Cet email est déjà utilisé" });
+    }
+    next(err);
+  }
 });
 
 /**
@@ -83,25 +99,33 @@ router.post("/auth/register", valider(schemaInscription), async (req, res) => {
  *             schema:
  *               type: object
  *               properties:
- *                 token: { type: string, description: Jeton JWT valable 24h }
+ *                 token: { type: string, description: Jeton JWT valable 1h }
  *       400: { description: Données invalides }
  *       401: { description: Identifiants invalides }
  */
-router.post("/auth/login", valider(schemaConnexion), async (req, res) => {
+router.post("/auth/login", valider(schemaConnexion), async (req, res, next) => {
   const { email, motDePasseClair } = req.body;
-  const compte = await prisma.compte.findUnique({ where: { email } });
-  if (
-    !compte ||
-    !(await bcrypt.compare(motDePasseClair, compte.motDePasseClair))
-  ) {
-    return res.status(401).json({ erreur: "identifiants invalides" });
+
+  try {
+    const compte = await prisma.compte.findUnique({ where: { email } });
+
+    if (
+      !compte ||
+      !(await bcrypt.compare(motDePasseClair, compte.motDePasseClair))
+    ) {
+      return res.status(401).json({ erreur: "Identifiants invalides" });
+    }
+
+    const token = jwt.sign(
+      { userId: compte.id, role: compte.role, hotelId: compte.hotelId || null },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" },
+    );
+
+    res.json({ token });
+  } catch (err) {
+    next(err);
   }
-  const token = jwt.sign(
-    { userId: compte.id, role: compte.role, hotelId: compte.hotelId },
-    process.env.JWT_SECRET,
-    { expiresIn: "1h" },
-  );
-  res.json({ token });
 });
 
 /**

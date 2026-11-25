@@ -45,9 +45,9 @@ export default function Recherche() {
     const q = construireQuery(valides);
 
     fetch(`${API}/chambres${q ? "?" + q : ""}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
+      .then((reponse) => {
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+        return reponse.json();
       })
       .then((data) => {
         if (!annule) setChambres(data);
@@ -70,9 +70,9 @@ export default function Recherche() {
     let annule = false;
 
     fetch(`${API}/hotels/${encodeURIComponent(valides.hotel)}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`); // un 404 devient une erreur
-        return r.json();
+      .then((reponse) => {
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`); // un 404 devient une erreur
+        return reponse.json();
       })
       .then((data) => {
         if (!annule) setHotel(data);

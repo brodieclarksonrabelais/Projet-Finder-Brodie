@@ -4,6 +4,18 @@ import FicheChambre from "./composants/FicheChambre";
 import ListeChambres from "./composants/ListeChambres";
 import Recherche from "./pages/Recherche";
 
+interface Chambre {
+  id: number;
+  hotelId: number;
+  numero: string;
+  categorie: string;
+  capacite: number;
+  prixNuit: number;
+  description: string;
+  disponible: boolean;
+  etage: number;
+}
+
 const hotel = {
   id: 3,
   nom: "Caraïbes",
@@ -77,19 +89,28 @@ const chambres = [
 ];
 
 export default function App() {
-  const [chambre, setChambres] = useState(chambres);
+  const [chambre, setChambres] = useState<Chambre[]>(chambres);
   const [selection, setSelection] = useState(null);
 
+  const newChambre: Chambre = {
+    id: 99,
+    hotelId: 3,
+    numero: "999",
+    categorie: "Test",
+    capacite: 2,
+    prixNuit: 999,
+    description: "Chambre de test",
+    disponible: true,
+    etage: 9,
+  };
+
   function ajouterMutation() {
-    chambres.push({ id: 99, numero: 999, categorie: "Test", prixNuit: 999 });
+    chambres.push(newChambre);
     console.log("Nombre d'éléments du tableau :", chambres.length);
   }
 
   function ajouterProprement() {
-    setChambres([
-      ...chambres,
-      { id: 99, numero: 999, categorie: "Test", prixNuit: 999 },
-    ]);
+    setChambres([...chambres, newChambre]);
   }
 
   return (

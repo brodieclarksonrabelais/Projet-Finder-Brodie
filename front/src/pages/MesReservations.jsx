@@ -2,12 +2,23 @@ import { useEffect, useState } from "react";
 import { API } from "../config";
 import { jeton } from "../auth";
 
-export default function Mesreservations() {
+export default function MesReservations() {
+  const [reservations, setReservations] = useState([]);
+
   useEffect(() => {
     fetch(`${API}/reservations/mine`, {
       headers: { Authorization: `Bearer ${jeton()}` },
     })
-      .then((r) => r.json())
+      .then((response) => response.json())
       .then((data) => setReservations(data));
   }, []);
+
+  return (
+    <div>
+      <h1>Mes réservations</h1>
+      {reservations.map((r) => (
+        <p key={r.id}>{r.id}</p>
+      ))}
+    </div>
+  );
 }

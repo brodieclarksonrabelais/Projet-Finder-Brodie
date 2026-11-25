@@ -17,7 +17,7 @@ const router = createBrowserRouter([
   { path: "/reserver/:id", element: <Reservations /> },
   { path: "*", element: <p>404 Page introuvable</p> },
 ]);
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,

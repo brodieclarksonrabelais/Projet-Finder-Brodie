@@ -2,7 +2,9 @@ import { useState } from "react";
 import FicheHotel from "./composants/FicheHotel";
 import FicheChambre from "./composants/FicheChambre";
 import ListeChambres from "./composants/ListeChambres";
+import RouteProtegee from "./RouteProtegee";
 import Recherche from "./pages/Recherche";
+import { Route } from "react-router-dom";
 
 interface Chambre {
   id: number;
@@ -116,8 +118,16 @@ export default function App() {
   return (
     <>
       <h1>Finder</h1>
-      <Recherche />
       <p>Nombre de chambres : {chambres.length}</p>
+      <Route
+        path="/recherche"
+        element={
+          <RouteProtegee>
+            <Recherche />
+          </RouteProtegee>
+        }
+      />
+
       {/* <ListeChambres chambres={chambres} onChoix={setSelection} />
       {selection && (
         <FicheChambre chambre={selection} onFermer={() => setSelection(null)} />

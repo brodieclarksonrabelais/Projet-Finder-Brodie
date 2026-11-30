@@ -11,7 +11,7 @@ import Reservations from "./pages/Reservations";
 const router = createBrowserRouter([
   { path: "/", element: <Accueil /> },
   { path: "/recherche", element: <Recherche /> },
-  { path: "/connexion", element: <Connexion /> },
+  { path: "/connexion", element: <Connexion onConnexion={() => {}} /> },
   { path: "/inscription", element: <Inscription /> },
   { path: "/mes-reservations", element: <MesReservations /> },
   { path: "/reserver/:id", element: <Reservations /> },

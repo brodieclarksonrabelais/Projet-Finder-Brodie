@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API } from "../config";
 import { jeton } from "../auth";
+import FicheReservation from "../composants/FicheReservation";
 
 export default function MesReservations() {
   const [reservations, setReservations] = useState([]);
@@ -17,7 +18,7 @@ export default function MesReservations() {
     <div>
       <h1>Mes réservations</h1>
       {reservations.map((r) => (
-        <p key={r.id}>{r.id}</p>
+        <FicheReservation key={r.id} reservation={r} />
       ))}
     </div>
   );

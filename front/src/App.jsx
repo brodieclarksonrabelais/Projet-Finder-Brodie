@@ -1,22 +1,29 @@
 import { useState } from "react";
+import "./App.css";
+import { supprimerJeton } from "./auth";
 import FicheHotel from "./composants/FicheHotel";
 import FicheChambre from "./composants/FicheChambre";
 import ListeChambres from "./composants/ListeChambres";
 import RouteProtegee from "./RouteProtegee";
 import Recherche from "./pages/Recherche";
-import { Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import Accueil from "./pages/Accueil";
+import Connexion from "./pages/Connexion";
+import Inscription from "./pages/Inscription";
+import Reservations from "./pages/Reservations";
+import MesReservations from "./pages/MesReservations";
 
-interface Chambre {
-  id: number;
-  hotelId: number;
-  numero: string;
-  categorie: string;
-  capacite: number;
-  prixNuit: number;
-  description: string;
-  disponible: boolean;
-  etage: number;
-}
+// interface Chambre {
+//   id: number;
+//   hotelId: number;
+//   numero: string;
+//   categorie: string;
+//   capacite: number;
+//   prixNuit: number;
+//   description: string;
+//   disponible: boolean;
+//   etage: number;
+// }
 
 const hotel = {
   id: 3,
@@ -91,10 +98,10 @@ const chambres = [
 ];
 
 export default function App() {
-  const [chambre, setChambres] = useState<Chambre[]>(chambres);
+  const [chambre, setChambres] = useState(chambres);
   const [selection, setSelection] = useState(null);
 
-  const newChambre: Chambre = {
+  const newChambre = {
     id: 99,
     hotelId: 3,
     numero: "999",
@@ -118,26 +125,58 @@ export default function App() {
   return (
     <>
       <h1>Finder</h1>
-      <p>Nombre de chambres : {chambres.length}</p>
-      <Route
-        path="/recherche"
-        element={
-          <RouteProtegee>
-            <Recherche />
-          </RouteProtegee>
-        }
-      />
+      <BrowserRouter>
+        <nav>
+          <Link to="/accueil">Accueil</Link>
+          <br />
+          <br />
+          <Link to="/recherche">Recherche</Link>
+          <br />
+          <Link to="/inscription">Inscription</Link>
+          <br />
+          <Link to="/mes-reservations">Mes réservations</Link>
+          <br />
+          {sessionStorage.getItem("jeton") ? (
+            <button onClick={supprimerJeton}>Déconnexion</button>
+          ) : (
+            <Link to="/connexion">Connexion</Link>
+          )}
+        </nav>
 
-      {/* <ListeChambres chambres={chambres} onChoix={setSelection} />
+        <Routes>
+          <Route
+            path="/connexion"
+            element={<Connexion onConnexion={() => {}} />}
+          />
+          <Route path="/accueil" element={<Accueil />} />
+          <Route path="/recherche" element={<Recherche />} />
+          <Route path="/inscription" element={<Inscription />} />
+          <Route path="/reservations" element={<Reservations />} />
+          <Route
+            path="/mes-reservations"
+            element={
+              <RouteProtegee>
+                <MesReservations />
+              </RouteProtegee>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </>
+  );
+}
+
+{
+  /* <ListeChambres chambres={chambres} onChoix={setSelection} />
       {selection && (
         <FicheChambre chambre={selection} onFermer={() => setSelection(null)} />
       )}
       {selection && (
         <button onClick={() => setSelection(null)}>Fermer la fiche</button>
-      )} */}
-      {/* <FicheHotel hotel={hotel} />
+      )} */
+}
+{
+  /* <FicheHotel hotel={hotel} />
       <button onClick={ajouterMutation}>Ajouter une chambre (mutation)</button>
-      <button onClick={ajouterProprement}>Ajouter une chambre (proprement)</button> */}
-    </>
-  );
+      <button onClick={ajouterProprement}>Ajouter une chambre (proprement)</button> */
 }

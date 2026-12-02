@@ -1,7 +1,10 @@
-import { Router } from 'express';
-import prisma from '../prisma.js';
-import { authRequis, exigeRole, valider } from '../middlewares.js';
-import {schemaCreationReservation, schemaModificationReservation} from '../schemas.js';
+import { Router } from "express";
+import prisma from "../prisma.js";
+import { authRequis, exigeRole, valider } from "../middlewares.js";
+import {
+  schemaCreationReservation,
+  schemaModificationReservation,
+} from "../schemas.js";
 
 const router = Router();
 
@@ -28,6 +31,7 @@ router.get(
   async (req, res) => {
     const reservations = await prisma.reservation.findMany({
       where: { voyageurId: req.user.userId },
+      include: { chambre: true },
       orderBy: { dateArrivee: "asc" },
     });
     res.json(reservations);

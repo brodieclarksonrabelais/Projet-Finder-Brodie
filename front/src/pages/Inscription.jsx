@@ -34,10 +34,10 @@ export default function Inscription() {
     <div>
       <h1>Inscription</h1>
 
-      {erreur && <p style={{ color: "red" }}>Erreur : {erreur}</p>}
+      {erreur && <p>Erreur : {erreur}</p>}
 
       {succes ? (
-        <p>Votre compte a été créé avec succès !</p>
+        <p className="succes">Votre compte a été créé avec succès !</p>
       ) : (
         <form onSubmit={handleSubmit}>
           <input

@@ -3,7 +3,7 @@ export default function ListeChambres({ chambres, onChoix }) {
     return <p>Aucune chambre</p>;
   }
   return (
-    <ul>
+    <ul className="grille-chambres">
       {chambres.map((c) => (
         <li key={c.id} onClick={() => onChoix(c)}>
           Hôtel {c.hotelId} - Chambre {c.numero}

@@ -1,0 +1,385 @@
+/* ============================================================
+   FINDER — Feuille de styles globale (Version Chaleureuse)
+   Ambiance : Hôtellerie de charme, accueil chaleureux, évasion.
+   ------------------------------------------------------------
+   Sommaire :
+     1. Variables (couleurs, typographie, ombres)
+     2. Reset & Base
+     3. Navigation & En-tête
+     4. Formulaires (Recherche & Connexion)
+     5. Boutons
+     6. Cartes (Hôtels, Chambres, Réservations)
+     7. Grilles et Listes
+     8. Messages d'état
+     9. Responsive
+   ============================================================ */
+
+/* Importation de polices accueillantes */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+/* ---------- 1. Variables ---------- */
+:root {
+  /* Palette "Évasion" */
+  --couleur-primaire: #156c9e; /* Terracotta chaleureux */
+  --couleur-primaire-hover: #095f91;
+  --couleur-secondaire: #264653; /* Bleu océan profond */
+  --couleur-accent: #80e9c1; /* Sable / Or doux */
+
+  /* Neutres chaleureux */
+  --fond-page: #fdfbf7; /* Blanc cassé / Crème */
+  --fond-carte: #ffffff;
+  --texte-principal: #2d3748;
+  --texte-doux: #718096;
+  --bordure: #e2e8f0;
+
+  /* États */
+  --succes: #2a9d8f;
+  --succes-fond: #e6f4f1;
+  --erreur: #e63946;
+  --erreur-fond: #fce8e9;
+
+  /* Ombres douces */
+  --ombre-douce: 0 4px 20px rgba(38, 70, 83, 0.05);
+  --ombre-survol: 0 8px 30px rgba(38, 70, 83, 0.12);
+
+  /* Arrondis (plus généreux pour un effet cosy) */
+  --rayon-sm: 8px;
+  --rayon-md: 16px;
+  --rayon-lg: 24px;
+
+  --transition: 0.25s ease;
+}
+
+/* ---------- 2. Reset & Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 2rem 1.5rem;
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--texte-principal);
+  background-color: var(--fond-page);
+  /* Léger motif de fond pour casser le blanc plat */
+  background-image: radial-gradient(var(--couleur-accent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: 0 0;
+  background-blend-mode: overlay;
+  opacity: 0.99;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 1rem;
+  font-family: "Playfair Display", serif;
+  color: var(--couleur-secondaire);
+  line-height: 1.2;
+}
+h1 {
+  font-size: 2.2rem;
+}
+h2 {
+  font-size: 1.8rem;
+}
+h3 {
+  font-size: 1.3rem;
+}
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--couleur-primaire);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--transition);
+}
+a:hover {
+  color: var(--couleur-primaire-hover);
+}
+
+/* ---------- 3. Navigation & En-tête ---------- */
+/* Titre principal "Finder" */
+body > h1:first-of-type {
+  font-size: 2.5rem;
+  text-align: center;
+  color: var(--couleur-primaire);
+  margin-bottom: 1.5rem;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Barre de navigation */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--fond-carte);
+  padding: 0.75rem;
+  border-radius: var(--rayon-lg);
+  margin-bottom: 2.5rem;
+  box-shadow: var(--ombre-douce);
+  border: 1px solid rgba(89, 219, 202, 0.5);
+}
+
+nav a {
+  color: var(--couleur-secondaire);
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--rayon-sm);
+  font-size: 1rem;
+  transition: all var(--transition);
+}
+nav a:hover {
+  background: var(--fond-page);
+  color: var(--couleur-primaire);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* ---------- 4. Formulaires ---------- */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem;
+  background: var(--fond-carte);
+  padding: 2rem;
+  border-radius: var(--rayon-md);
+  box-shadow: var(--ombre-douce);
+  margin-bottom: 2rem;
+
+  /* Le contour sable qui encadre TOUT le formulaire */
+  border: 2px solid var(--couleur-accent);
+}
+
+/* Champ + Libellé */
+form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1 1 160px;
+}
+form > div > p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--couleur-secondaire);
+}
+
+/* Saisies */
+input,
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-sm);
+  background: #fbfbfb;
+  color: var(--texte-principal);
+  transition: all var(--transition);
+}
+input::placeholder {
+  color: #a0aec0;
+}
+input:focus,
+select:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--couleur-primaire);
+  box-shadow: 0 0 0 4px rgba(231, 81, 101, 0.15);
+}
+
+/* Formulaire de connexion (vertical) */
+form.space-y-5 {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---------- 5. Boutons ---------- */
+button {
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.75rem 1.75rem;
+  border: none;
+  border-radius: var(--rayon-sm);
+  background: var(--couleur-primaire);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(231, 111, 81, 0.3);
+  transition: all var(--transition);
+}
+button:hover {
+  background: var(--couleur-primaire-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(231, 111, 81, 0.4);
+}
+button:active {
+  transform: translateY(0);
+}
+
+/* Bouton secondaire (ex: fermer) */
+button.fermer {
+  background: transparent;
+  color: var(--texte-doux);
+  box-shadow: none;
+  border: 1px solid var(--bordure);
+}
+button.fermer:hover {
+  background: var(--fond-page);
+  color: var(--erreur);
+  border-color: var(--erreur);
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- 6. Cartes (Hôtels, Chambres...) ---------- */
+/* ➜ Pensez à ajouter class="carte" dans vos composants Fiche* */
+.carte {
+  background: var(--fond-carte);
+  border-radius: var(--rayon-md);
+  padding: 1.5rem;
+  box-shadow: var(--ombre-douce);
+
+  /* Le contour jaune/sable qui encadre entièrement la carte */
+  border: 2px solid var(--couleur-accent);
+
+  transition: all var(--transition);
+}
+
+.carte:hover {
+  box-shadow: var(--ombre-survol);
+  transform: translateY(-4px);
+  border-color: var(--couleur-primaire);
+}
+
+.carte h3 {
+  color: var(--couleur-secondaire);
+  margin-bottom: 0.5rem;
+}
+.carte p {
+  color: var(--texte-doux);
+  margin-bottom: 0.5rem;
+}
+.carte p strong {
+  color: var(--texte-principal);
+}
+
+/* Prix mis en valeur */
+.carte .prix {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--couleur-primaire);
+  margin-top: 1rem;
+}
+
+/* Badge disponible */
+.carte .badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  background: var(--succes-fond);
+  color: var(--succes);
+}
+
+/* ---------- 7. Grilles et Listes ---------- */
+/* ➜ Ajouter class="grille-chambres" dans ListeChambres */
+.grille-chambres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* ➜ Ajouter class="liste-reservations" dans MesReservations */
+.liste-reservations {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- 8. Messages d'état ---------- */
+/* Erreur (cible automatiquement les role="alert") */
+[role="alert"] {
+  background: var(--erreur-fond);
+  color: var(--erreur);
+  padding: 1rem;
+  border-radius: var(--rayon-sm);
+  margin: 1rem 0;
+  font-weight: 600;
+  border-left: 4px solid var(--erreur);
+}
+
+/* Succès (➜ ajouter class="succes" dans Inscription.jsx) */
+.succes {
+  background: var(--succes-fond);
+  color: var(--succes);
+  padding: 1rem;
+  border-radius: var(--rayon-sm);
+  margin: 1rem 0;
+  font-weight: 600;
+  border-left: 4px solid var(--succes);
+}
+
+/* Chargement */
+.chargement {
+  text-align: center;
+  color: var(--couleur-secondaire);
+  font-weight: 600;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- 9. Responsive ---------- */
+@media (max-width: 768px) {
+  body {
+    padding: 1rem;
+  }
+  body > h1:first-of-type {
+    font-size: 2rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  nav {
+    flex-direction: column;
+    padding: 1rem;
+    border-radius: var(--rayon-md);
+  }
+  nav a {
+    width: 100%;
+    text-align: center;
+  }
+
+  form {
+    padding: 1.5rem;
+  }
+  form > div {
+    flex-basis: 100%;
+  }
+
+  .grille-chambres {
+    grid-template-columns: 1fr;
+  }
+}

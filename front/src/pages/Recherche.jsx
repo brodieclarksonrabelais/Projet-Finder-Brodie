@@ -6,10 +6,10 @@ import FicheHotel from "../composants/FicheHotel";
 
 const CRITERES_VIDES = {
   hotel: "",
-  date_debut: "",
-  date_fin: "",
+  dateDebut: "",
+  dateFin: "",
   capacite: "",
-  prix_max: "",
+  prixMax: "",
   categorie: "",
 };
 
@@ -115,14 +115,14 @@ export default function Recherche() {
         />
         <input
           type="date"
-          name="date_debut"
-          value={criteres.date_debut}
+          name="dateDebut"
+          value={criteres.dateDebut}
           onChange={modifier}
         />
         <input
           type="date"
-          name="date_fin"
-          value={criteres.date_fin}
+          name="dateFin"
+          value={criteres.dateFin}
           onChange={modifier}
         />
         <input
@@ -135,8 +135,8 @@ export default function Recherche() {
         />
         <input
           type="number"
-          name="prix_max"
-          value={criteres.prix_max}
+          name="prixMax"
+          value={criteres.prixMax}
           onChange={modifier}
           placeholder="Prix max (€)"
           min="0"

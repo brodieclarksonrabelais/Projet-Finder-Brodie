@@ -1,6 +1,6 @@
 export default function FicheHotel({ hotel }) {
   return (
-    <article>
+    <article className="carte">
       <h2>{hotel.nom}</h2>
       <p>
         adresse: {hotel.adresse}, {hotel.codePostal}, {hotel.ville}

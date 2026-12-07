@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API } from "../config";
+import { Link } from "react-router-dom";
 import ListeChambres from "../composants/ListeChambres";
 import FicheChambre from "../composants/FicheChambre";
 import FicheHotel from "../composants/FicheHotel";
@@ -23,20 +24,15 @@ function construireQuery(criteres) {
 }
 
 export default function Recherche() {
-  // Ce que l'utilisateur TAPE : un objet à six clés (formulaire contrôlé)
   const [criteres, setCriteres] = useState(CRITERES_VIDES);
-  // Ce qu'il a VALIDÉ : c'est de lui que dépendent les effets
   const [valides, setValides] = useState(CRITERES_VIDES);
-  // Compteur de soumissions : relance l'appel même si les critères sont identiques
   const [version, setVersion] = useState(0);
 
-  // Les données, le chargement, l'erreur
   const [chambres, setChambres] = useState([]);
   const [hotel, setHotel] = useState(null);
   const [enChargement, setEnChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
 
-  // La chambre dont on affiche la fiche
   const [selection, setSelection] = useState(null);
 
   // Appel des chambres : au montage (critères vides = tout), puis à chaque soumission
@@ -160,7 +156,11 @@ export default function Recherche() {
       {!enChargement && !erreur && (
         <>
           <p>Nombre de chambres : {chambres.length}</p>
-          <ListeChambres chambres={chambres} onChoix={setSelection} />
+          <ListeChambres
+            chambres={chambres}
+            onChoix={setSelection}
+            selection={selection}
+          />
         </>
       )}
 
@@ -170,7 +170,10 @@ export default function Recherche() {
             chambre={selection}
             onFermer={() => setSelection(null)}
           />
-          <button onClick={() => setSelection(null)}>Fermer la fiche</button>
+          <row>
+            <Link to={`/reservations/${selection.id}`}>Réserver</Link>
+            <button onClick={() => setSelection(null)}>Fermer la fiche</button>
+          </row>
         </>
       )}
     </>

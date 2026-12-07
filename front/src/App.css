@@ -383,3 +383,56 @@ button.fermer:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   10. Liste des chambres (Page Recherche)
+   ============================================================ */
+
+/* Conteneur de la liste */
+.liste-chambres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+/* Un élément de la liste */
+.chambre-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+/* Survol simple */
+.chambre-item:hover {
+  border-color: var(--couleur-accent);
+  background: #f4fbf9; /* Très léger fond menthe */
+}
+
+/* Mise en valeur du texte "Hôtel X - Chambre Y" */
+.chambre-item .numero-chambre {
+  font-size: 1.1rem;
+  color: var(--texte-principal);
+  transition: color var(--transition);
+}
+
+/* --- ÉTAT SÉLECTIONNÉ --- */
+.chambre-item.selectionnee {
+  background: #eaf4f9; /* Fond bleu très clair */
+  border-color: var(--couleur-primaire);
+  border-left: 5px solid var(--couleur-primaire); /* Bordure gauche marquée */
+  box-shadow: 0 4px 12px rgba(21, 108, 158, 0.15);
+}
+
+/* On met en valeur le numéro de la chambre quand c'est sélectionné */
+.chambre-item.selectionnee .numero-chambre {
+  color: var(--couleur-primaire);
+  font-weight: 800;
+  font-size: 1.2rem;
+}

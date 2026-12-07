@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import { supprimerJeton } from "./auth";
+import { CLE, setJeton } from "./auth";
 import FicheHotel from "./composants/FicheHotel";
 import FicheChambre from "./composants/FicheChambre";
 import ListeChambres from "./composants/ListeChambres";
@@ -100,6 +100,7 @@ const chambres = [
 export default function App() {
   const [chambre, setChambres] = useState(chambres);
   const [selection, setSelection] = useState(null);
+  const [connexion, setConnexion] = useState(null);
 
   const newChambre = {
     id: 99,
@@ -122,6 +123,11 @@ export default function App() {
     setChambres([...chambres, newChambre]);
   }
 
+  const supprimerJeton = () => {
+    sessionStorage.removeItem(CLE);
+    setConnexion(null);
+  };
+
   return (
     <>
       <h1>Finder</h1>
@@ -136,7 +142,7 @@ export default function App() {
           <br />
           <Link to="/mes-reservations">Mes réservations</Link>
           <br />
-          {sessionStorage.getItem("jeton") ? (
+          {connexion ? (
             <button onClick={supprimerJeton}>Déconnexion</button>
           ) : (
             <Link to="/connexion">Connexion</Link>
@@ -146,7 +152,11 @@ export default function App() {
         <Routes>
           <Route
             path="/connexion"
-            element={<Connexion onConnexion={() => {}} />}
+            element={
+              <Connexion
+                onConnexion={(e) => setConnexion(sessionStorage.getItem(CLE))}
+              />
+            }
           />
           <Route path="/accueil" element={<Accueil />} />
           <Route path="/recherche" element={<Recherche />} />

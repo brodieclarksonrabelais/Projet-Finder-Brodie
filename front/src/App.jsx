@@ -79,7 +79,14 @@ export default function App() {
           <Route path="/accueil" element={<Accueil />} />
           <Route path="/recherche" element={<Recherche />} />
           <Route path="/inscription" element={<Inscription />} />
-          <Route path="/reservations/:id" element={<Reservations />} />
+          <Route
+            path="/reservations/:id"
+            element={
+              <RouteProtegee>
+                <Reservations />
+              </RouteProtegee>
+            }
+          />
           <Route
             path="/mes-reservations"
             element={

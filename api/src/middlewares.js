@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
 //////////////////////////////// Middlewares /////////////////////////////////////
 
@@ -44,16 +44,4 @@ export function validerQuery(schema) {
     req.validatedQuery = resultat.data;
     next();
   };
-}
-
-const TRANSITIONS_AUTORISEES = {
-  en_attente: ["confirmee", "refusee", "annulee"],
-  confirmee: ["annulee"],
-  refusee: [],
-  annulee: [],
-};
-
-// Vérifie si la transition de statut est valide
-function transitionValide(statutActuel, statutVoulu) {
-  return (TRANSITIONS_AUTORISEES[statutActuel] || []).includes(statutVoulu);
 }

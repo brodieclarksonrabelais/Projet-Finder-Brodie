@@ -1,11 +1,16 @@
-import { Router } from 'express';
-import prisma from '../prisma.js';
-import { authRequis, exigeRole, valider, validerQuery } from '../middlewares.js';
+import { Router } from "express";
+import prisma from "../prisma.js";
+import {
+  authRequis,
+  exigeRole,
+  valider,
+  validerQuery,
+} from "../middlewares.js";
 import {
   schemaRechercheChambre,
   schemaCreationChambre,
   schemaModificationChambre,
-} from '../schemas.js';
+} from "../schemas.js";
 
 const router = Router();
 
@@ -13,13 +18,10 @@ const router = Router();
 
 /**
  * @openapi
- * /chambre/{id}:
+ * /chambres/{id}:
  *   get:
  *     summary: Récupérer les détails d'une chambre
- *     description: Réservé aux hôteliers.
  *     tags: [Chambres]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -29,23 +31,21 @@ const router = Router();
  *     responses:
  *       200: { description: La chambre demandée }
  *       400: { description: L'id doit être un nombre entier }
- *       401: { description: Jeton absent ou invalide }
- *       403: { description: Accès refusé }
  *       404: { description: Chambre introuvable }
  */
-router.get("/chambre/:id", authRequis, exigeRole("hotelier"), async (req, res) => {
+router.get("/chambres/:id", async (req, res) => {
   const id = Number(req.params.id);
 
-  if (!Number.isInteger(id)) {
-    return res.status(400).json({ erreur: "L'id doit être un nombre entier" });
+  if (!Number.isInteger(id) || id <= 0) {
+    return res
+      .status(400)
+      .json({ erreur: "L'id doit être un nombre entier positif" });
   }
 
   const chambre = await prisma.chambre.findUnique({ where: { id } });
   if (!chambre) return res.status(404).json({ erreur: "Chambre introuvable" });
   res.json(chambre);
 });
-
-
 
 /**
  * @openapi
@@ -90,29 +90,33 @@ router.get("/chambre/:id", authRequis, exigeRole("hotelier"), async (req, res) =
  *       401: { description: Jeton absent ou invalide }
  *       403: { description: Accès refusé }
  */
-router.get("/chambres", validerQuery(schemaRechercheChambre), async (req, res) => {
-  const { hotel, capacite, categorie, prixMax, date_debut, date_fin } =
-    req.validatedQuery;
-  const where = {};
-  if (hotel) where.hotelId = Number(hotel);
-  if (capacite) where.capacite = { gte: Number(capacite) };
-  if (categorie) where.categorie = categorie;
-  if (prixMax) where.prixNuit = { lte: Number(prixMax) };
-  if (date_debut && date_fin) {
-    where.reservations = {
-      none: {
-        statut: "confirmee",
-        dateDepart: { gt: new Date(date_debut) },
-        dateArrivee: { lt: new Date(date_fin) },
-      },
-    };
-  }
-  const chambres = await prisma.chambre.findMany({
-    where,
-    orderBy: { id: "asc" },
-  });
-  res.json(chambres);
-});
+router.get(
+  "/chambres",
+  validerQuery(schemaRechercheChambre),
+  async (req, res) => {
+    const { hotel, capacite, categorie, prixMax, date_debut, date_fin } =
+      req.validatedQuery;
+    const where = {};
+    if (hotel) where.hotelId = Number(hotel);
+    if (capacite) where.capacite = { gte: Number(capacite) };
+    if (categorie) where.categorie = categorie;
+    if (prixMax) where.prixNuit = { lte: Number(prixMax) };
+    if (date_debut && date_fin) {
+      where.reservations = {
+        none: {
+          statut: "confirmee",
+          dateDepart: { gt: new Date(date_debut) },
+          dateArrivee: { lt: new Date(date_fin) },
+        },
+      };
+    }
+    const chambres = await prisma.chambre.findMany({
+      where,
+      orderBy: { id: "asc" },
+    });
+    res.json(chambres);
+  },
+);
 
 //////////////////////////////// POST /////////////////////////////////////
 

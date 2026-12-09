@@ -436,3 +436,51 @@ button.fermer:hover {
   font-weight: 800;
   font-size: 1.2rem;
 }
+
+/* ============================================================
+   11. Espacements (fiche chambre, boutons, réservations)
+   ============================================================ */
+
+/* Fiche de la chambre sélectionnée : décollée de la liste */
+.carte {
+  margin-bottom: 1.5rem;
+}
+
+/* Zone "Réserver" / "Fermer la fiche" */
+.actions-chambre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+/* Le lien Réserver prend l'apparence d'un bouton */
+.actions-chambre a {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--rayon-sm);
+  background: var(--couleur-primaire);
+  color: #fff;
+  transition: all var(--transition);
+}
+.actions-chambre a:hover {
+  background: var(--couleur-primaire-hover);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* Page "Mes réservations" : espace entre chaque réservation */
+.liste-reservations {
+  gap: 3.5rem; /* bouton Annuler -> carte suivante : grand écart */
+}
+
+/* Une réservation : fiche + bouton Annuler */
+.reservation-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* la carte garde sa largeur d'origine */
+}
+.reservation-item > button {
+  align-self: flex-start; /* le bouton garde sa taille naturelle */
+}

@@ -14,12 +14,23 @@ const CRITERES_VIDES = {
   categorie: "",
 };
 
+// Correspondance nom du champ du formulaire -> nom du paramètre attendu par l'API.
+// Sans ce mapping, le backend ignore silencieusement dateDebut/dateFin.
+const CLE_API = {
+  hotel: "hotel",
+  dateDebut: "date_debut",
+  dateFin: "date_fin",
+  capacite: "capacite",
+  prixMax: "prixMax",
+  categorie: "categorie",
+};
+
 // Un champ vide ne part pas : sinon l'API filtrerait sur une chaîne vide.
 // encodeURIComponent protège espaces et accents dans l'URL.
 function construireQuery(criteres) {
   return Object.entries(criteres)
     .filter(([, valeur]) => valeur !== "")
-    .map(([cle, valeur]) => `${cle}=${encodeURIComponent(valeur)}`)
+    .map(([cle, valeur]) => `${CLE_API[cle]}=${encodeURIComponent(valeur)}`)
     .join("&");
 }
 
@@ -31,7 +42,8 @@ export default function Recherche() {
   const [chambres, setChambres] = useState([]);
   const [hotel, setHotel] = useState(null);
   const [enChargement, setEnChargement] = useState(true);
-  const [erreur, setErreur] = useState(null);
+  const [erreurChambres, setErreurChambres] = useState(null);
+  const [erreurHotel, setErreurHotel] = useState(null);
 
   const [selection, setSelection] = useState(null);
 
@@ -39,8 +51,9 @@ export default function Recherche() {
   useEffect(() => {
     let annule = false;
     const q = construireQuery(valides);
+    const url = `${API}/chambres${q ? "?" + q : ""}`;
 
-    fetch(`${API}/chambres${q ? "?" + q : ""}`)
+    fetch(url)
       .then((reponse) => {
         if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
         return reponse.json();
@@ -48,8 +61,11 @@ export default function Recherche() {
       .then((data) => {
         if (!annule) setChambres(data);
       })
-      .catch(() => {
-        if (!annule) setErreur("Service indisponible, réessayez plus tard.");
+      .catch((err) => {
+        if (!annule) {
+          console.error("[Recherche] GET", url, "→", err.message);
+          setErreurChambres("Service indisponible, réessayez plus tard.");
+        }
       })
       .finally(() => {
         if (!annule) setEnChargement(false);
@@ -62,19 +78,28 @@ export default function Recherche() {
 
   // Fiche de l'hôtel : seulement si le critère hotel est renseigné
   useEffect(() => {
-    if (valides.hotel === "") return; // vide : rien n'est appelé
+    if (valides.hotel === "") {
+      setHotel(null);
+      setErreurHotel(null);
+      return;
+    }
     let annule = false;
+    const url = `${API}/hotels/${encodeURIComponent(valides.hotel)}`;
 
-    fetch(`${API}/hotels/${encodeURIComponent(valides.hotel)}`)
+    fetch(url)
       .then((reponse) => {
-        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`); // un 404 devient une erreur
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
         return reponse.json();
       })
       .then((data) => {
         if (!annule) setHotel(data);
       })
-      .catch(() => {
-        if (!annule) setErreur("Hôtel introuvable ou service indisponible.");
+      .catch((err) => {
+        if (!annule) {
+          console.error("[Recherche] GET", url, "→", err.message);
+          setHotel(null);
+          setErreurHotel("Hôtel introuvable ou service indisponible.");
+        }
       });
 
     return () => {
@@ -89,9 +114,10 @@ export default function Recherche() {
 
   function rechercher(e) {
     e.preventDefault();
-    // Ce qui découle du clic se pose dans le gestionnaire, pas dans l'effet
+    // Tout ce qui découle du clic se pose ici, pas dans les effets.
     setEnChargement(true);
-    setErreur(null);
+    setErreurChambres(null);
+    setErreurHotel(null);
     setSelection(null);
     setHotel(null);
     setValides(criteres);
@@ -120,6 +146,7 @@ export default function Recherche() {
           name="dateFin"
           value={criteres.dateFin}
           onChange={modifier}
+          min={criteres.dateDebut || undefined}
         />
         <input
           type="number"
@@ -144,16 +171,18 @@ export default function Recherche() {
           <option value="familiale">Familiale</option>
           <option value="suite">Suite</option>
         </select>
-        <button type="submit">Rechercher</button>
+        <button type="submit" disabled={enChargement}>
+          Rechercher
+        </button>
       </form>
 
-      {/* Pas de sortie anticipée : le formulaire reste affiché pendant le chargement et après une erreur */}
-      {enChargement && <p>Chargement...</p>}
-      {erreur && <p role="alert">{erreur}</p>}
-
+      {erreurHotel && <p role="alert">{erreurHotel}</p>}
       {hotel && <FicheHotel hotel={hotel} />}
 
-      {!enChargement && !erreur && (
+      {enChargement && <p>Chargement...</p>}
+      {erreurChambres && <p role="alert">{erreurChambres}</p>}
+
+      {!enChargement && !erreurChambres && (
         <>
           <p>Nombre de chambres : {chambres.length}</p>
           <ListeChambres
@@ -170,10 +199,10 @@ export default function Recherche() {
             chambre={selection}
             onFermer={() => setSelection(null)}
           />
-          <row>
-            <Link to={`/reservations/${selection.id}`}>Réserver</Link>
+          <div className="actions-chambre">
+            <Link to={`/reservations/${selection.id}`}>Réserver</Link>{" "}
             <button onClick={() => setSelection(null)}>Fermer la fiche</button>
-          </row>
+          </div>
         </>
       )}
     </>

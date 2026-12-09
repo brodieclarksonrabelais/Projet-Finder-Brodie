@@ -118,6 +118,8 @@ export default function Reservation() {
         <textarea
           name="demandeSpeciale"
           value={form.demandeSpeciale}
+          cols="150"
+          rows="5"
           onChange={modifier}
           placeholder="Demande spéciale (facultatif)"
         />

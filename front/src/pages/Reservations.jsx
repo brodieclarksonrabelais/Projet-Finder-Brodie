@@ -1,85 +1,133 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { API } from "../config";
-import { jeton } from "../auth";
-import FicheReservation from "../composants/FicheReservation";
+import { jeton } from "../auth"; // adapter au chemin réel de ta fonction jeton()
+import FicheChambre from "../composants/FicheChambre";
 
-export default function MesReservations() {
-  const [reservations, setReservations] = useState([]);
-  const [chargement, setChargement] = useState(true);
+const FORM_VIDE = {
+  dateArrivee: "",
+  dateDepart: "",
+  nbPersonnes: "",
+  demandeSpeciale: "",
+};
+
+export default function Reservation() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [chambre, setChambre] = useState(null);
+  const [enChargement, setEnChargement] = useState(true);
+  const [erreurChambre, setErreurChambre] = useState(null);
+
+  const [form, setForm] = useState(FORM_VIDE);
   const [erreur, setErreur] = useState(null);
-  const [version, setVersion] = useState(0);
-  const [enCours, setEnCours] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
     let annule = false;
 
-    fetch(`${API}/reservations/mine`, {
-      headers: { Authorization: `Bearer ${jeton()}` },
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
+    fetch(`${API}/chambres/${encodeURIComponent(id)}`)
+      .then((reponse) => {
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`); // un 404 devient une erreur
+        return reponse.json();
       })
       .then((data) => {
-        if (!annule) setReservations(Array.isArray(data) ? data : []);
+        if (!annule) setChambre(data);
       })
-      .catch((e) => {
-        if (!annule) setErreur(e.message);
+      .catch(() => {
+        if (!annule)
+          setErreurChambre("Chambre introuvable ou service indisponible.");
       })
       .finally(() => {
-        if (!annule) setChargement(false);
+        if (!annule) setEnChargement(false);
       });
 
     return () => {
       annule = true;
     };
-  }, [version]);
+  }, [id]);
 
-  const recharger = () => {
-    setChargement(true);
+  function modifier(e) {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  }
+
+  async function reserver(e) {
+    e.preventDefault();
+    setEnvoi(true);
     setErreur(null);
-    setVersion((v) => v + 1);
-  };
-
-  async function annuler(id) {
-    setEnCours(id);
     try {
-      const reponse = await fetch(`${API}/reservations/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${jeton()}` },
+      const reponse = await fetch(`${API}/reservations`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jeton()}`,
+        },
+        body: JSON.stringify({
+          chambreId: Number(id),
+          dateArrivee: form.dateArrivee,
+          dateDepart: form.dateDepart,
+          nbPersonnes: Number(form.nbPersonnes),
+          demandeSpeciale: form.demandeSpeciale || null,
+        }),
       });
-
-      if (!reponse.ok) {
-        setErreur("Annulation refusée.");
-        setVersion((v) => v + 1);
-        return;
-      }
-
-      recharger();
+      if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+      navigate("/mes-reservations");
     } catch {
-      setErreur("Service indisponible, réessayez plus tard.");
+      setErreur("Réservation refusée.");
     } finally {
-      setEnCours(null);
+      setEnvoi(false);
     }
   }
 
+  if (enChargement) return <p>Chargement...</p>;
+  if (erreurChambre) return <p role="alert">{erreurChambre}</p>;
+
   return (
-    <div>
-      <h1>Mes réservations</h1>
+    <>
+      <FicheChambre chambre={chambre} />
 
-      {chargement && <p className="chargement">Chargement…</p>}
-      {erreur && <p role="alert">{erreur}</p>}
+      <form onSubmit={reserver}>
+        <input
+          type="date"
+          name="dateArrivee"
+          min={new Date().toLocaleDateString("sv-SE")}
+          value={form.dateArrivee}
+          onChange={modifier}
+          required
+        />
+        <input
+          type="date"
+          name="dateDepart"
+          min={form.dateArrivee}
+          value={form.dateDepart}
+          onChange={modifier}
+          min={form.dateArrivee || undefined}
+          required
+        />
+        <input
+          type="number"
+          name="nbPersonnes"
+          value={form.nbPersonnes}
+          onChange={modifier}
+          placeholder="Nombre de personnes"
+          min="1"
+          max={chambre.capacite}
+          required
+        />
+        <textarea
+          name="demandeSpeciale"
+          value={form.demandeSpeciale}
+          onChange={modifier}
+          placeholder="Demande spéciale (facultatif)"
+        />
 
-      <div className="liste-reservations">
-        {reservations.map((r) => (
-          <FicheReservation
-            key={r.id}
-            reservation={r}
-            onAnnuler={annuler}
-            annulationEnCours={enCours === r.id}
-          />
-        ))}
-      </div>
-    </div>
+        {erreur && <p role="alert">{erreur}</p>}
+
+        <button type="submit" disabled={envoi}>
+          Réserver
+        </button>
+      </form>
+    </>
   );
 }

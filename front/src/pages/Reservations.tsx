@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API } from "../config";
-import { jeton } from "../auth"; // adapter au chemin réel de ta fonction jeton()
+import { jeton } from "../auth";
 import FicheChambre from "../composants/FicheChambre";
+import type { Chambre } from "../types";
 
 const FORM_VIDE = {
   dateArrivee: "",
@@ -12,15 +14,15 @@ const FORM_VIDE = {
 };
 
 export default function Reservation() {
-  const { id } = useParams();
+  const { id } = useParams() as { id: string };
   const navigate = useNavigate();
 
-  const [chambre, setChambre] = useState(null);
+  const [chambre, setChambre] = useState<Chambre | null>(null);
   const [enChargement, setEnChargement] = useState(true);
-  const [erreurChambre, setErreurChambre] = useState(null);
+  const [erreurChambre, setErreurChambre] = useState<string | null>(null);
 
   const [form, setForm] = useState(FORM_VIDE);
-  const [erreur, setErreur] = useState(null);
+  const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
@@ -47,12 +49,12 @@ export default function Reservation() {
     };
   }, [id]);
 
-  function modifier(e) {
+  function modifier(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   }
 
-  async function reserver(e) {
+  async function reserver(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setEnvoi(true);
     setErreur(null);
@@ -81,7 +83,8 @@ export default function Reservation() {
   }
 
   if (enChargement) return <p>Chargement...</p>;
-  if (erreurChambre) return <p role="alert">{erreurChambre}</p>;
+  if (erreurChambre || !chambre)
+    return <p role="alert">{erreurChambre}</p>;
 
   return (
     <>
@@ -99,7 +102,6 @@ export default function Reservation() {
         <input
           type="date"
           name="dateDepart"
-          min={form.dateArrivee}
           value={form.dateDepart}
           onChange={modifier}
           min={form.dateArrivee || undefined}
@@ -118,8 +120,8 @@ export default function Reservation() {
         <textarea
           name="demandeSpeciale"
           value={form.demandeSpeciale}
-          cols="150"
-          rows="5"
+          cols={150}
+          rows={5}
           onChange={modifier}
           placeholder="Demande spéciale (facultatif)"
         />

@@ -1,4 +1,6 @@
-export default function FicheReservation({ reservation }) {
+import type { Reservation } from "../types";
+
+export default function FicheReservation({ reservation }: { reservation: Reservation }) {
   return (
     <article className="carte">
       <h2>Réservation n°{reservation.id}</h2>

@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { API } from "../config";
 import { Link } from "react-router-dom";
 import ListeChambres from "../composants/ListeChambres";
 import FicheChambre from "../composants/FicheChambre";
 import FicheHotel from "../composants/FicheHotel";
+import type { Chambre, Hotel } from "../types";
+import type { Criteres } from "../types";
 
-const CRITERES_VIDES = {
+const CRITERES_VIDES: Criteres = {
   hotel: "",
   dateDebut: "",
   dateFin: "",
@@ -16,7 +19,7 @@ const CRITERES_VIDES = {
 
 // Correspondance nom du champ du formulaire -> nom du paramètre attendu par l'API.
 // Sans ce mapping, le backend ignore silencieusement dateDebut/dateFin.
-const CLE_API = {
+const CLE_API: Record<keyof Criteres, string> = {
   hotel: "hotel",
   dateDebut: "date_debut",
   dateFin: "date_fin",
@@ -27,25 +30,28 @@ const CLE_API = {
 
 // Un champ vide ne part pas : sinon l'API filtrerait sur une chaîne vide.
 // encodeURIComponent protège espaces et accents dans l'URL.
-function construireQuery(criteres) {
+function construireQuery(criteres: Criteres) {
   return Object.entries(criteres)
     .filter(([, valeur]) => valeur !== "")
-    .map(([cle, valeur]) => `${CLE_API[cle]}=${encodeURIComponent(valeur)}`)
+    .map(
+      ([cle, valeur]) =>
+        `${CLE_API[cle as keyof Criteres]}=${encodeURIComponent(valeur)}`,
+    )
     .join("&");
 }
 
 export default function Recherche() {
-  const [criteres, setCriteres] = useState(CRITERES_VIDES);
-  const [valides, setValides] = useState(CRITERES_VIDES);
+  const [criteres, setCriteres] = useState<Criteres>(CRITERES_VIDES);
+  const [valides, setValides] = useState<Criteres>(CRITERES_VIDES);
   const [version, setVersion] = useState(0);
 
-  const [chambres, setChambres] = useState([]);
-  const [hotel, setHotel] = useState(null);
+  const [chambres, setChambres] = useState<Chambre[]>([]);
+  const [hotel, setHotel] = useState<Hotel | null>(null);
   const [enChargement, setEnChargement] = useState(true);
-  const [erreurChambres, setErreurChambres] = useState(null);
-  const [erreurHotel, setErreurHotel] = useState(null);
+  const [erreurChambres, setErreurChambres] = useState<string | null>(null);
+  const [erreurHotel, setErreurHotel] = useState<string | null>(null);
 
-  const [selection, setSelection] = useState(null);
+  const [selection, setSelection] = useState<Chambre | null>(null);
 
   // Appel des chambres : au montage (critères vides = tout), puis à chaque soumission
   useEffect(() => {
@@ -61,7 +67,7 @@ export default function Recherche() {
       .then((data) => {
         if (!annule) setChambres(data);
       })
-      .catch((err) => {
+      .catch((err: Error) => {
         if (!annule) {
           console.error("[Recherche] GET", url, "→", err.message);
           setErreurChambres("Service indisponible, réessayez plus tard.");
@@ -94,7 +100,7 @@ export default function Recherche() {
       .then((data) => {
         if (!annule) setHotel(data);
       })
-      .catch((err) => {
+      .catch((err: Error) => {
         if (!annule) {
           console.error("[Recherche] GET", url, "→", err.message);
           setHotel(null);
@@ -107,12 +113,12 @@ export default function Recherche() {
     };
   }, [valides.hotel, version]);
 
-  function modifier(e) {
+  function modifier(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
     setCriteres((c) => ({ ...c, [name]: value }));
   }
 
-  function rechercher(e) {
+  function rechercher(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // Tout ce qui découle du clic se pose ici, pas dans les effets.
     setEnChargement(true);
@@ -195,10 +201,7 @@ export default function Recherche() {
 
       {selection && (
         <>
-          <FicheChambre
-            chambre={selection}
-            onFermer={() => setSelection(null)}
-          />
+          <FicheChambre chambre={selection} />
           <div className="actions-chambre">
             <Link to={`/reservations/${selection.id}`}>Réserver</Link>{" "}
             <button onClick={() => setSelection(null)}>Fermer la fiche</button>

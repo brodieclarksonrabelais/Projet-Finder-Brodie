@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { API } from "../config";
 import { jeton } from "../auth";
 import FicheReservation from "../composants/FicheReservation";
+import type { Reservation } from "../types";
 
 export default function MesReservations() {
-  const [reservations, setReservations] = useState([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState(null);
+  const [erreur, setErreur] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
-  const annulable = (statut) =>
+  const annulable = (statut: string) =>
     statut === "en_attente" || statut === "confirmee";
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export default function MesReservations() {
       .then((data) => {
         if (!annule) setReservations(Array.isArray(data) ? data : []);
       })
-      .catch((e) => {
+      .catch((e: Error) => {
         if (!annule) setErreur(e.message);
       })
       .finally(() => {
@@ -42,7 +43,7 @@ export default function MesReservations() {
     setVersion((v) => v + 1);
   };
 
-  async function annuler(id) {
+  async function annuler(id: number) {
     console.log("1. Fonction annuler appelée pour l'ID :", id);
     try {
       const reponse = await fetch(`${API}/reservations/${id}`, {

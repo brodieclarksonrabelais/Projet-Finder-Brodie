@@ -112,6 +112,7 @@ router.get(
     }
     const chambres = await prisma.chambre.findMany({
       where,
+      include: { hotel: true },
       orderBy: { id: "asc" },
     });
     res.json(chambres);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { API } from "../config";
 
 export default function Inscription() {
@@ -9,9 +10,9 @@ export default function Inscription() {
     prenom: "",
   });
   const [succes, setSucces] = useState(false);
-  const [erreur, setErreur] = useState(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur(null);
 
@@ -26,7 +27,7 @@ export default function Inscription() {
 
       setSucces(true);
     } catch (erreur) {
-      setErreur(erreur.message);
+      setErreur(erreur instanceof Error ? erreur.message : String(erreur));
     }
   }
 

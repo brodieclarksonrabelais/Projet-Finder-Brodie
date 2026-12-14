@@ -1,16 +1,21 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { API } from "../config";
 import { setJeton } from "../auth";
 
-export default function Connexion({ onConnexion }) {
+export default function Connexion({
+  onConnexion,
+}: {
+  onConnexion: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [motDePasseClair, setMotDePasse] = useState("");
-  const [erreur, setErreur] = useState(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   const navigate = useNavigate();
 
-  async function seConnecter(e) {
+  async function seConnecter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur(null);
 
@@ -25,7 +30,7 @@ export default function Connexion({ onConnexion }) {
         throw new Error("Identifiants invalides");
       }
 
-      const { token } = await reponse.json();
+      const { token } = (await reponse.json()) as { token: string };
       setJeton(token);
       onConnexion();
       navigate("/accueil");

@@ -1,4 +1,12 @@
-export default function ListeChambres({ chambres, onChoix, selection }) {
+import type { Chambre } from "../types";
+
+interface Props {
+  chambres: Chambre[];
+  onChoix: (chambre: Chambre) => void;
+  selection: Chambre | null;
+}
+
+export default function ListeChambres({ chambres, onChoix, selection }: Props) {
   if (chambres.length === 0) {
     return <p>Aucune chambre</p>;
   }
@@ -11,7 +19,7 @@ export default function ListeChambres({ chambres, onChoix, selection }) {
           className={`chambre-item ${selection?.id === c.id ? "selectionnee" : ""}`}
         >
           <span className="numero-chambre">
-            Hôtel {c.hotelId} - Chambre {c.numero}
+            {c.hotel?.nom} - Chambre {c.numero} : {c.prixNuit} €
           </span>
         </li>
       ))}

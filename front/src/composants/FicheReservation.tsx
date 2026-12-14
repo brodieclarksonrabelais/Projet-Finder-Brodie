@@ -1,6 +1,12 @@
+import type { ReactNode } from "react";
 import type { Reservation } from "../types";
 
-export default function FicheReservation({ reservation }: { reservation: Reservation }) {
+type Props = {
+  reservation: Reservation;
+  children?: ReactNode;
+};
+
+export default function FicheReservation({ reservation, children }: Props) {
   return (
     <article className="carte">
       <h2>Réservation n°{reservation.id}</h2>
@@ -18,6 +24,7 @@ export default function FicheReservation({ reservation }: { reservation: Reserva
         Demande spéciale:{" "}
         {reservation.demandeSpeciale || "Aucune demande spéciale"}
       </p>
+      {children}
     </article>
   );
 }

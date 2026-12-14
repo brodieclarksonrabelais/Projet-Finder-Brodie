@@ -71,14 +71,13 @@ export default function MesReservations() {
       {erreur && <p role="alert">{erreur}</p>}
 
       {reservations.map((r) => (
-        <div key={r.id}>
-          <FicheReservation reservation={r} />
+        <FicheReservation key={r.id} reservation={r}>
           {annulable(r.statut) && (
             <button type="button" onClick={() => annuler(r.id)}>
               Annuler
             </button>
           )}
-        </div>
+        </FicheReservation>
       ))}
     </div>
   );

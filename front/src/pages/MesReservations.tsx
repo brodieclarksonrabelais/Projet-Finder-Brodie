@@ -70,15 +70,20 @@ export default function MesReservations() {
       {chargement && <p>Chargement…</p>}
       {erreur && <p role="alert">{erreur}</p>}
 
-      {reservations.map((r) => (
-        <FicheReservation key={r.id} reservation={r}>
-          {annulable(r.statut) && (
-            <button type="button" onClick={() => annuler(r.id)}>
-              Annuler
-            </button>
-          )}
-        </FicheReservation>
-      ))}
+      {reservations.length === 0 && (
+        <p>Aucune réservation trouvée.</p>
+      )}
+      {reservations.length > 0 && (
+        reservations.map((r) => (
+          <FicheReservation key={r.id} reservation={r}>
+            {annulable(r.statut) && (
+              <button type="button" onClick={() => annuler(r.id)}>
+                Annuler
+              </button>
+            )}
+          </FicheReservation>
+        ))
+      )}
     </div>
   );
 }

@@ -52,6 +52,7 @@ export default function Recherche() {
   const [erreurHotel, setErreurHotel] = useState<string | null>(null);
 
   const [selection, setSelection] = useState<Chambre | null>(null);
+  const [page, setPage] = useState(1);
 
   // Appel des chambres : au montage (critères vides = tout), puis à chaque soumission
   useEffect(() => {
@@ -126,9 +127,12 @@ export default function Recherche() {
     setErreurHotel(null);
     setSelection(null);
     setHotel(null);
+    setPage(1);
     setValides(criteres);
     setVersion((v) => v + 1);
   }
+
+  const totalPages = Math.ceil(chambres.length / 10);
 
   return (
     <>
@@ -145,14 +149,23 @@ export default function Recherche() {
           type="date"
           name="dateDebut"
           value={criteres.dateDebut}
-          onChange={modifier}
+          min={new Date().toLocaleDateString("sv-SE")}
+          onChange={(e) => {
+            const fin = e.target.valueAsDate; // la date saisie, ou null si vide
+            fin?.setUTCDate(fin.getUTCDate() + 1); // + 1 jour
+            setCriteres({
+              ...criteres,
+              dateDebut: e.target.value,
+              dateFin: fin ? fin.toISOString().slice(0, 10) : "",
+            });
+          }}
         />
         <input
           type="date"
           name="dateFin"
           value={criteres.dateFin}
-          onChange={modifier}
           min={criteres.dateDebut || undefined}
+          onChange={modifier}
         />
         <input
           type="number"
@@ -192,10 +205,25 @@ export default function Recherche() {
         <>
           <p>Nombre de chambres : {chambres.length}</p>
           <ListeChambres
-            chambres={chambres}
+            chambres={chambres.slice((page - 1) * 10, page * 10)}
             onChoix={setSelection}
             selection={selection}
           />
+
+          {totalPages > 1 && (
+            <div>
+              <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                Précédent
+              </button>{" "}
+              Page {page}/{totalPages}{" "}
+              <button
+                disabled={page === totalPages}
+                onClick={() => setPage(page + 1)}
+              >
+                Suivant
+              </button>
+            </div>
+          )}
         </>
       )}
 

@@ -484,3 +484,9 @@ button.fermer:hover {
 .reservation-item > button {
   align-self: flex-start; /* le bouton garde sa taille naturelle */
 }
+
+/* Champ mot de passe + bouton sur la même ligne */
+.champ-mdp {
+  display: flex;
+  gap: 0.5rem;
+}

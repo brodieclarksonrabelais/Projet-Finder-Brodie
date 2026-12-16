@@ -49,9 +49,27 @@ export default function Reservation() {
     };
   }, [id]);
 
+  function lendemain(date: string) {
+    const d = new Date(date);
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+
   function modifier(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
+  }
+
+  function modifierArrivee(e: ChangeEvent<HTMLInputElement>) {
+    const dateArrivee = e.target.value;
+    setForm((f) => ({
+      ...f,
+      dateArrivee,
+      dateDepart:
+        dateArrivee && f.dateDepart <= dateArrivee
+          ? lendemain(dateArrivee)
+          : f.dateDepart,
+    }));
   }
 
   async function reserver(e: FormEvent<HTMLFormElement>) {
@@ -83,8 +101,7 @@ export default function Reservation() {
   }
 
   if (enChargement) return <p>Chargement...</p>;
-  if (erreurChambre || !chambre)
-    return <p role="alert">{erreurChambre}</p>;
+  if (erreurChambre || !chambre) return <p role="alert">{erreurChambre}</p>;
 
   return (
     <>
@@ -96,7 +113,7 @@ export default function Reservation() {
           name="dateArrivee"
           min={new Date().toLocaleDateString("sv-SE")}
           value={form.dateArrivee}
-          onChange={modifier}
+          onChange={modifierArrivee}
           required
         />
         <input

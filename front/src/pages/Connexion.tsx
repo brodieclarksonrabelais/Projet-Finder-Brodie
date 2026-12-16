@@ -12,6 +12,7 @@ export default function Connexion({
   const [email, setEmail] = useState("");
   const [motDePasseClair, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
+  const [afficherMdp, setAfficherMdp] = useState(false);
 
   const navigate = useNavigate();
 
@@ -57,13 +58,18 @@ export default function Connexion({
 
         <div>
           <p>Mot de passe :</p>
-          <input
-            type="password"
-            value={motDePasseClair}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            required
-            placeholder="mot de passe"
-          />
+          <div className="champ-mdp">
+            <input
+              type={afficherMdp ? "text" : "password"}
+              value={motDePasseClair}
+              onChange={(e) => setMotDePasse(e.target.value)}
+              required
+              placeholder="mot de passe"
+            />
+            <button type="button" onClick={() => setAfficherMdp(!afficherMdp)}>
+              {afficherMdp ? "Masquer" : "Afficher"}
+            </button>
+          </div>
         </div>
 
         <button type="submit">Se connecter</button>
